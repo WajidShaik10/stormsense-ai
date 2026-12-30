@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StormSense AI staff screen</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/logo.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo.png?v=2">
+<link rel="stylesheet" href="/style.css"></head><body class="desk">
+<header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#58b4cc"/><path d="M7 13h12.5a3.5 3.5 0 1 0-3.4-4.4M7 18h16a3.3 3.3 0 1 1-3.2 4.2M7 23h7" fill="none" stroke="#10243a" stroke-width="2.6" stroke-linecap="round"/></svg>StormSense AI</h1><nav aria-label="Pages"><a href="/chat">Chat</a><a href="/call">Call</a><a href="/my">My claims</a><a href="/desk" aria-current="page">Staff</a><a href="/warn">Storm text</a><a href="/">Rules</a></nav><p><span id="me"></span></p></header>
+<div class="hero"><div class="say"><h2>Who needs help first?</h2><p id="lead">The picture shows the claim you open.</p><div id="tags"></div></div></div>
+<main><div id="counts" aria-live="polite"></div><section><input id="name" type="hidden"><button id="nextone" class="main">Give me the next family</button><p id="tell" role="status"></p><div id="team"></div><div id="list"></div></section><section id="one" aria-live="polite"><p class="soft">Loading...</p></section></main>
+<script src="/storm.js"></script>
+<script src="/house.js"></script>
+<script>
+const $=i=>document.getElementById(i),el=(t,x,c,...k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;e.append(...k);return e};
+const cash=n=>'$'+n.toLocaleString('en-US'),when=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const GROUPS={waiting:'Needs you',asked:'Waiting for the customer',done:'Nothing to decide'};
+let counted='',group=null,opened=null,hurt={},won='',prices=null,claims=[],pick=+location.hash.slice(1)||null,shown='',drafts={},errors={},change={},sending=false;
+const pill=c=>{const e=el('span',c.result.result,'pill');e.dataset.level=c.result.result;return e};
+const small=d=>{const s=el('span',null,'small'),i=el('i');i.style.width=d.percent+'%';s.dataset.heat=d.percent>=70?'high':d.percent>=30?'mid':'low';s.append(el('span',null,'track','',i),el('b',d.percent+'%'));s.title='Damage score';return s};
+const ago=t=>{const m=Math.max(0,Math.floor((Date.now()-new Date(t))/6e4));return m<1?'Came in just now':m<60?`Came in ${m} min ago`:m<1440?`Came in ${Math.floor(m/60)} h ago`:`Came in ${Math.floor(m/1440)} ${m<2880?'day':'days'} ago`};
+const same=(a,b)=>a.trim().toLowerCase().split(/\s+/).join(' ')===b.trim().toLowerCase().split(/\s+/).join(' '),mine=c=>!!c.holder&&same(c.holder.who,$('name').value),clock=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const letters=n=>n.trim().split(/\s+/).slice(0,2).map(x=>x[0].toUpperCase()).join('');
+const badge=(n,x,c)=>{const e=el('span',null,'who '+c,el('i',letters(n)),x);e.firstChild.setAttribute('aria-hidden','true');return e};
+const did=d=>d.item==='call'?'called them':d.choice==='approve'?(d.item==='quote'?'approved the quote':'approved hotel money'):d.choice==='refuse'?'said no':'asked the customer';
+const whoLine=c=>{if(c.holder)return badge(c.holder.who,mine(c)?'You have this':`${c.holder.who} has this`,mine(c)?'me-has':'has');const d=c.history.at(-1);return d?badge(d.who,`${d.who} ${did(d)}, ${clock(d.time)}`,'did'):null};
+const tell=(x,bad)=>{$('tell').textContent=x;$('tell').className=bad?'error':'soft'};
+async function ask(path,body){if(sending)return null;sending=true;try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(r.status===401)signedOut();if(!r.ok){tell(j.error,true);return null}return j}catch{tell('The app is not running.',true);return null}finally{sending=false}}
+const open=id=>{pick=id;history.replaceState(null,'','#'+id)};
+const toOne=()=>{const o=$('one');if(innerWidth<=820||o.getBoundingClientRect().top<0)o.scrollIntoView({behavior:document.documentElement.classList.contains('still')?'auto':'smooth'})};
+async function nextOne(){const r=await ask('/next',{});if(!r)return load(true);group=null;if(r.claim){open(r.claim);await load(true);const c=claims.find(x=>x.id===r.claim);tell(`You have ${c.policy?c.policy.name:'claim '+c.id}. ${c.urgent.name}: ${c.urgent.why}.`);toOne()}else{tell('Every family has somebody now. Well done.');load(true)}}
+async function take(c,act){const r=await ask('/take',{claim:c.id,act,seen:c.holder?.who??null});await load(true);if(r)tell(act==='took'?'The others can see that you have this family.':'You gave it back. It is free again.')}
+function owner(c){const box=el('div',null,'owner'),b=(x,act,cls)=>{const e=el('button',x,cls);e.onclick=()=>take(c,act);return e};if(c.state!=='waiting'){const w=whoLine(c);if(w)box.append(w);return box}
+ if(!c.holder)box.append(el('span',"Nobody has this family yet",'soft'),b('I will help them','took','main'));else if(mine(c))box.append(whoLine(c),el('span',`since ${clock(c.holder.time)}`,'soft'),b('Give it back','gave back'));else box.append(whoLine(c),el('span',`since ${clock(c.holder.time)}`,'soft'),b('Take it over','took'));return box}
+const since=t=>{const s=el('span',ago(t),'soft since');s.dataset.t=t;return s};
+const need=c=>c.items.filter(i=>i.state==='waiting').map(i=>i.title).join(', ')||c.items.filter(i=>i.state==='asked').map(i=>i.title).join(', ')||'No open decision';
+function said(d){const thing=d.item==='quote'?'the repair quote':'hotel money';return d.quote?`${d.who} approved a repair quote. The insurance pays ${cash(d.amount)}${d.words?'. '+d.words:''}`:d.item==='call'?`${d.who} called them: ${d.words}`:d.choice==='approve'?`${d.who} approved hotel money, up to ${cash(d.amount)}${d.words?'. '+d.words:''}`:d.choice==='refuse'?`${d.who} refused ${thing}: ${d.words}`:`${d.who} asked the customer about ${thing}: ${d.words}`}
+const tr=(a,b,c)=>el('tr',null,c||'',el('td',a),el('td',b));
+function math(q){return el('table',null,'',...q.rows.map(r=>tr(`${r.words}: ${r.amount.toLocaleString('en-US')} × ${cash(r.price)} (${r.unit}). ${prices.causes[r.cause]}, ${r.covered?'covered':'not covered'}`,cash(r.cost))),
+ tr('Covered repairs',cash(q.covered)),tr('Deductible: the customer pays this first','− '+cash(q.deductible)),tr('The insurance pays',cash(q.pays),'total'))}
+const number=v=>{const raw=v.replace(/[$,\s]/g,'');return /^\d+$/.test(raw)?+raw:raw};
+const lines=d=>Object.entries(d.lines||{}).filter(([,l])=>l.amount.trim()).map(([name,l])=>({name,amount:number(l.amount),cause:l.cause}));
+function pickOne(id,label,options,value,set){const s=el('select');s.id=id;s.setAttribute('aria-label',label);s.append(new Option(label,''),...Object.entries(options).map(([v,t])=>new Option(t[0].toUpperCase()+t.slice(1),v)));s.value=value||'';s.onchange=()=>set(s.value);return s}
+function quoteForm(c,i,d,key,box){d.lines??=Object.fromEntries(i.suggest.map(n=>[n,{amount:'',cause:''}]));const old=()=>{if(d.quote){d.quote=null;paint(true)}};
+ box.append(pickOne('seen'+key,'How did you see the damage?',prices.seen,d.seen,v=>{d.seen=v;old()}));
+ for(const [n,l] of Object.entries(d.lines)){const [words,unit,price]=prices.lines[n],a=el('input'),id='line'+key+n;a.id=id;a.inputMode='numeric';a.value=l.amount;a.placeholder='Amount';a.oninput=()=>{l.amount=a.value;old()};const lab=el('label',words,'',el('small',unit.startsWith('dollars')?unit:`${unit}, ${cash(price)} each`));lab.htmlFor=id;box.append(el('div',null,'line',lab,a,pickOne('cause'+key+n,'What caused it?',prices.causes,l.cause,v=>{l.cause=v;old()})))}
+ const more=Object.fromEntries(Object.entries(prices.lines).filter(([n])=>!d.lines[n]).map(([n,p])=>[n,p[0]]));if(Object.keys(more).length)box.append(pickOne('more'+key,'Add another repair',more,'',v=>{d.lines[v]={amount:'',cause:''};d.quote=null;paint(true)}));
+ if(d.quote)box.append(math(d.quote));}
+async function workOut(c,d,key){if(sending)return;sending=true;errors[key]='';paint(true);try{const r=await fetch('/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({claim:c.id,lines:lines(d),seen:d.seen||''})}),j=await r.json();if(r.ok)d.quote=j;else errors[key]=j.error}catch{errors[key]='The app is not running. Your numbers are still here.'}sending=false;paint(true)}
+function item(c,i){const key=c.id+i.item,box=el('div',null,'item '+i.state+(won===key?' won':'')),d=drafts[key]??={words:'',amount:''};box.append(el('h3',i.title));
+ if(i.last)box.append(el('p','Last decision: '+said(i.last)));if(i.last?.quote&&i.state==='done')box.append(math(i.last.quote));
+ if(i.state!=='waiting'&&!change[key]){const b=el('button',i.item==='call'?'Add another call':'Change this decision');b.onclick=()=>{change[key]=true;paint(true)};box.append(b);return box}
+ if(c.holder&&!mine(c)){box.append(el('p','Why:','soft'),el('ul',null,'',...i.why.map(w=>el('li',w))),el('p',`${c.holder.who} is helping this family. Take it over above if you must.`,'news'));return box}
+ if(i.news)box.append(el('p',i.news,'news'));box.append(el('p','Why:','soft'),el('ul',null,'',...i.why.map(w=>el('li',w))));
+ if(i.blocked)box.append(el('p','You cannot approve this. '+i.blocked,'stop'));for(const w of i.careful||[])box.append(el('p',w,'care'));
+ const hotel=i.item==='hotel',quote=i.item==='quote',money=hotel||quote;if(quote&&!i.blocked)quoteForm(c,i,d,key,box);
+ if(hotel&&!i.blocked){const n=el('input');n.id='amount'+key;n.inputMode='numeric';n.value=d.amount;n.placeholder='Dollars';n.oninput=()=>d.amount=n.value;const l=el('label',`Amount, up to ${cash(i.left)}`);l.htmlFor=n.id;box.append(l,n)}
+ const t=el('textarea');t.id='words'+key;t.maxLength=500;t.value=d.words;t.oninput=()=>d.words=t.value;const l=el('label',money?'Reason or question':'What did they tell you?');l.htmlFor=t.id;box.append(l,t);
+ if(money)box.append(el('p','If you refuse or ask, the customer sees these words.','soft'));
+ const go=(name,choice,cls)=>{const b=el('button',name,cls);b.disabled=sending;b.onclick=()=>decide(c,i,choice,key);return b},row=el('div',null,'row');
+ if(money){if(quote&&!i.blocked&&!d.quote){const b=el('button','Work out the quote','main');b.disabled=sending;b.onclick=()=>workOut(c,d,key);row.append(b)}else if(!i.blocked)row.append(go(quote?`Approve, pay ${cash(d.quote.pays)}`:'Approve','approve','main'));row.append(go('Refuse','refuse'),go('Ask the customer','ask'))}else row.append(go('I called them','done','main'));
+ box.append(row);if(errors[key]){const e=el('p',errors[key],'error');e.setAttribute('role','alert');box.append(e)}return box}
+async function decide(c,i,choice,key){if(sending)return;sending=true;errors[key]='';paint(true);const d=drafts[key],raw=d.amount.replace(/[$,\s]/g,'');
+ try{const r=await fetch('/approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({claim:c.id,item:i.item,choice,words:d.words,amount:i.item==='quote'?d.quote?.pays??null:/^\d+$/.test(raw)?+raw:null,lines:lines(d),seen:d.seen||'',version:c.version,heard:heard(c),last:i.last?i.last.id:null})}),j=await r.json();
+  if(r.ok){delete drafts[key];delete change[key];won=key;tell('Saved. Press the button when you are ready for the next family.')}else errors[key]=j.error}catch{errors[key]='The app is not running. Your words are still here.'}if(errors[key])d.quote=null;
+ sending=false;await load(true);won=''}
+const heard=c=>c.messages.filter(m=>m.who==='customer').length;
+// Load balancing: who is busy, and who did how much today. Counted from what people really did.
+function team(){const all={},of=n=>all[n.trim().toLowerCase().split(/\s+/).join(' ')]??={name:n,now:0,done:0},today=new Date().toDateString();
+ for(const c of claims){if(c.holder)of(c.holder.who).now++;for(const n of new Set(c.history.filter(d=>new Date(d.time).toDateString()===today).map(d=>d.who)))of(n).done++}
+ const g=Object.values(all).sort((a,b)=>b.now-a.now||b.done-a.done);$('team').hidden=!g.length;
+ $('team').replaceChildren(el('h2','Team today'),el('ul',null,'',...g.map(p=>el('li',null,'',badge(p.name,p.name,p.now?'me-has':'did'),el('span',`${p.now?`${p.now} now`:'free'}, helped ${p.done}`,'soft')))))}
+const inGroup=(c,g=group)=>!g||(g===4?c.state==='asked':g===5?c.state==='done':c.state==='waiting'&&c.urgent.level===g);
+function goTo(k){group=group===k?null:k;const g=claims.filter(c=>inGroup(c)),first=g.find(c=>!c.holder||mine(c))||g[0];if(group&&first)open(first.id);paint(true);$('counts').querySelector(`[data-urgent='${k}']`)?.focus({preventScroll:true});if(group&&first)toOne()}
+function paint(force){const now=JSON.stringify([claims,pick,group,$('name').value]);if(!force&&now===shown)return;shown=now;
+ const focus=document.activeElement?.id,at=document.activeElement?.selectionStart;
+ $('list').replaceChildren(...(group?[(()=>{const b=el('button','Show all families','all');b.onclick=()=>{group=null;paint(true)};return b})()]:[]),...Object.entries(GROUPS).flatMap(([s,name])=>{const g=claims.filter(c=>c.state===s&&inGroup(c));return g.length?[el('h2',`${name} (${g.length})`,s==='waiting'?'':'gap'),...g.map((c,n)=>{const b=el('button',null,'claim',...(s==='waiting'?[el('span',null,'first',el('b',n+1),el('em',c.urgent.name))]:[pill(c)]),el('strong',c.policy?c.policy.name:`Claim ${c.id}, no policy yet`),el('span',s==='waiting'?c.urgent.why:need(c),'reason'),since(c.created),...(whoLine(c)?[whoLine(c)]:[]),...(c.urgent.level===1?[]:[small(c.damage)]));if(s==='waiting')b.dataset.urgent=c.urgent.level;b.setAttribute('aria-current',c.id===pick);b.onclick=()=>{pick=c.id;history.replaceState(null,'','#'+c.id);paint(true);$('one').scrollIntoView({block:'nearest'});if($('one').getBoundingClientRect().top<0)$('one').scrollIntoView()};return b})]:[]}));
+ team();const wait=claims.filter(x=>x.state==='waiting'),tiles=[['Call now',wait.filter(x=>x.urgent.level===1).length,1],['Today',wait.filter(x=>x.urgent.level===2).length,2],['Next',wait.filter(x=>x.urgent.level===3).length,3],['Waiting for the customer',claims.filter(x=>x.state==='asked').length,4],['Done',claims.filter(x=>x.state==='done').length,5]],text=tiles.join()+'|'+group;
+ if(text!==counted){const was=counted?counted.split('|')[0].split(','):[];counted=text;$('counts').replaceChildren(...tiles.map(([name,n,k],i)=>{const t=el('button',null,'tile'+(was.length&&was[i*3+1]!==String(n)?' moved':''),el('strong',n),el('span',name));t.dataset.urgent=k;t.disabled=!n;t.setAttribute('aria-pressed',group===k);t.onclick=()=>goTo(k);if(k===1&&n)t.classList.add('live');return t}))}
+ const c=claims.find(x=>x.id===pick),o=$('one'),w=claims.filter(x=>x.state==='waiting').length;
+ $('lead').textContent=claims.length?(w?`${w} ${w===1?'family needs':'families need'} you now.`:'Nobody is waiting for you.'):'The picture shows the claim you open.';
+ if(c)sceneOf(c.form,c.also);else scene({});if(opened!==pick){opened=pick;o.classList.remove('open');void o.offsetWidth;o.classList.add('open')}
+ if(!c){o.replaceChildren(el('h2',claims.length?'Choose a claim':'No claims yet'),el('p',claims.length?'The most urgent claims are at the top.':'Finish a customer chat, and the claim comes here.','soft'));return}
+ const p=c.policy,r=c.result,fact=(q,a,w)=>el('div',null,'',el('dt',q),el('dd',a),...(w?[el('dd','“'+w+'”','proof')]:[])),A={yes:'Yes',no:'No',unsure:'Not sure','not said':'Not said'};
+ o.replaceChildren(el('h2',p?p.name:'No policy found','',pill(c)),...(c.state==='waiting'?[el('p',null,'call-why',el('b',c.urgent.name+': '),c.urgent.why)]:[]),el('p',`Claim ${c.id}, ${when(c.created)}. ${c.phone?'They called us.':'They used the chat.'}`,'soft'),owner(c),
+  meter(c.damage,hurt[c.id]??0),...(r.result==='Safety first'?[el('p','A low score does not mean safe. People may be in danger, so call first.','stop')]:[]),el('p','Rough score from simple rules. It does not decide money.','soft'),
+  ...(r.result==='Ask a person'?[el('p',`Treat it as at least a ${r.at_least} for now.`)]:[]),
+  ...(c.items.length?c.items.map(i=>item(c,i)):[el('p','There is nothing to decide on this claim. The jobs are below.','gap')]),
+  el('h3','Policy','gap'),el('p',p?`${p.number}. ${p.active?'Active':'Not active'}. Wind: ${p.wind?'yes':'no'}. Flood: ${p.flood?'yes':'no'}. Deductible: ${cash(p.deductible)}. Hotel limit: ${cash(p.hotel_limit)}.`:'The customer did not give a policy that we could find.'),
+  el('h3','What happened','gap'),el('dl',null,'facts',...c.also.map(f=>fact(f.problem,'Yes',f.proof)),...c.form.filter(f=>f.answer!=='not said').map(f=>fact(f.question,A[f.answer]||f.answer+' ft',f.proof))),
+  el('h3','Jobs','gap'),el('ul',null,'jobs',...(r.jobs.length?r.jobs.map(j=>el('li',null,'',el('b',j.who),el('span',j.job))):[el('li','No jobs')])),...r.notes.filter(n=>!n.startsWith('Policy')).map(n=>el('p',n)),
+  el('h3','Who did what','gap'),...(c.history.length+c.taking.length?[...c.history.map((d,n)=>[d.time,n,said(d)]),...c.taking.filter(t=>t.act!=='finished').map((t,n)=>[t.time,n-1e6,t.act==='took'?`${t.who} took this family`:`${t.who} gave this family back`])].sort((a,b)=>new Date(a[0])-new Date(b[0])||a[1]-b[1]).map(d=>el('div',null,'entry',el('b',when(d[0])),d[2])):[el('p','None yet','soft')]),
+  el('h3','Full chat','gap'),...c.messages.map(m=>el('div',null,'entry',el('b',m.who==='customer'?'Customer':'Agent'),m.text)));
+ hurt={[c.id]:c.damage.percent};
+ if(focus){const f=$(focus);if(f&&f!==document.activeElement){f.focus({preventScroll:true});if(at!=null)try{f.setSelectionRange(at,at)}catch{}}}}
+let turn=0;
+async function load(force){const mine=++turn;try{prices??=await(await fetch('/prices')).json();const r=await fetch('/claims');if(r.status===401)return signedOut();if(!r.ok)throw 0;const j=await r.json();if(mine!==turn)return;claims=j;if(!claims.some(c=>c.id===pick))pick=claims[0]?.id??null;paint(force)}catch{if(!claims.length)$('one').replaceChildren(el('p','The app is not running. Start app.py and reload this page.'));else if(force)paint(true)}}
+$('nextone').onclick=nextOne;onhashchange=()=>{pick=+location.hash.slice(1)||pick;paint(true)};signedIn().then(m=>{$('name').value=m.name;load(true)});setInterval(()=>{if(!sending&&$('name').value)load();for(const s of document.querySelectorAll('.since'))s.textContent=ago(s.dataset.t)},3000);
+</script></body></html>

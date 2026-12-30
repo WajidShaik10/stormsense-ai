@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StormSense AI phone call</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/logo.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo.png?v=2">
+<link rel="stylesheet" href="/style.css"></head><body class="call">
+<header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#58b4cc"/><path d="M7 13h12.5a3.5 3.5 0 1 0-3.4-4.4M7 18h16a3.3 3.3 0 1 1-3.2 4.2M7 23h7" fill="none" stroke="#10243a" stroke-width="2.6" stroke-linecap="round"/></svg>StormSense AI</h1><nav aria-label="Pages"><a href="/chat">Chat</a><a href="/call" aria-current="page">Call</a><a href="/my">My claims</a><a href="/desk">Staff</a><a href="/warn">Storm text</a><a href="/">Rules</a></nav><p>In a real emergency, call 911.</p></header>
+<div class="hero"><div class="say"><h2>No internet? Call us.</h2><p id="lead">The same agent answers the phone.</p><div id="tags"></div></div></div>
+<main>
+<section id="phone" data-state="idle"><div id="orb" aria-hidden="true"><b></b><b></b><b></b><svg viewBox="0 0 24 24"><path d="M6.500 3h3l1.500 5-2 1.500a12 12 0 0 0 5.500 5.500l1.500-2 5 1.500v3a2.500 2.500 0 0 1-2.700 2.500C10.500 19.300 4.700 13.500 4 5.700A2.500 2.500 0 0 1 6.500 3z"/></svg></div>
+<h2 id="state" role="status">StormSense AI claims line</h2><p id="time" class="soft">Call in your browser</p>
+<div class="row" id="keys"><button id="go" class="main">Call StormSense AI</button><button id="cut" hidden>Stop talking, listen to me</button><button id="end" hidden>Hang up</button></div>
+<div id="pad" hidden><p class="soft" id="need" role="status"></p><output id="typed" aria-label="Numbers you pressed"></output><div id="digits"></div></div>
+<form id="write" hidden><textarea id="text" aria-label="Type what you would say" maxlength="2000" placeholder="No microphone? Type what you would say."></textarea><button id="send">Say it</button></form>
+<p class="soft">Your voice stays on this computer. The number 504-555-0142 is made up. You cannot call it from a real phone yet.</p></section>
+<section><h2>What the agent did</h2><ol id="path" aria-hidden="true"><li data-who="Customer"><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg></i><span>Voice</span></li><li data-who="AI"><i><svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.800-2.2z"/></svg></i><span>AI reads</span></li><li data-who="Tool"><i><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"/></svg></i><span>Policy</span></li><li data-who="Rules"><i><svg viewBox="0 0 24 24"><path d="M12 4v5M6 20v-5h12v5M12 9v6M9 4h6"/></svg></i><span>Rules</span></li><li data-who="Claim"><i><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h5"/></svg></i><span>Claim</span></li></ol>
+<h2 class="gap">Damage so far</h2><div id="damage"></div><p class="soft">For staff. Rough score from simple rules. It does not decide money.</p>
+<p id="saved" class="news" hidden></p><h2 class="gap">What was said</h2><div id="said" aria-live="polite"><p class="soft">The words of the call come here.</p></div></section>
+</main>
+<script src="/storm.js"></script>
+<script src="/house.js"></script>
+<script>
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+let id=null,call=0,state='idle',ctx=null,mic=null,src=null,playing=null,hurt=0,oldLog=[],began=0,tick=0,noise=.004,quietSince=0,nudged=false;
+const WORDS={idle:'StormSense AI claims line',ringing:'Calling...',speaking:'StormSense AI is speaking',listening:'Listening to you',hearing:'I can hear you',thinking:'One moment...',ended:'Call ended'};
+function set(s){state=s;$('phone').dataset.state=s;$('state').textContent=s==='listening'&&!mic?'Your turn':WORDS[s];const on=!['idle','ended'].includes(s);$('go').hidden=on;$('go').textContent=s==='ended'?'Call again':'Call StormSense AI';$('end').hidden=!on;$('cut').hidden=s!=='speaking';$('pad').hidden=$('write').hidden=!on;
+ if(s==='listening'){quietSince=performance.now();buffer=[];loud=0;quiet=0;talking=false}level(0)}
+const level=v=>$('orb').style.setProperty('--lv',Math.min(1,v).toFixed(2));
+const add=(who,x)=>{if(!$('said').querySelector('.msg'))$('said').replaceChildren();const m=el('div',who==='agent'?'':x,'msg '+who);if(who==='agent')m.append(bubble(x));$('said').append(m);$('said').scrollTop=$('said').scrollHeight};
+async function post(path,body,type='application/json'){const r=await fetch(path,{method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body});if(!r.ok)throw Error((await r.json()).error);return r}
+const written=p=>p.join(' ').replace(/\bS D, /g,'SD-').replace(/9 1 1/g,'911').replace(/\b\d(, \d)+\b/g,m=>m.replace(/, /g,''));
+const light=who=>{let n=0;for(const li of $('path').children){const on=who.includes(li.dataset.who);li.classList.remove('on');if(on){void li.offsetWidth;li.style.setProperty('--d',n++*.22+'s');li.classList.add('on')}}};
+function paint(r){sceneOf(r.form,r.also);$('damage').replaceChildren(meter(r.damage,hurt));hurt=r.damage.percent;const more=oldLog.every((x,i)=>r.log[i]?.text===x.text)?oldLog.length:0;oldLog=r.log;
+ light([...(r.log.length?['Customer']:[]),...r.log.slice(more).map(x=>x.who),...(r.claim?['Claim']:[])]);
+ if(r.claim){const a=el('a',`Claim ${r.claim} is saved. Open it on the staff screen`);a.href='/desk#'+r.claim;a.target='_blank';$('saved').replaceChildren(a);$('saved').hidden=false}}
+
+// Speaking. The answer comes in short parts, so the voice starts sooner.
+const sound=text=>post('/speak',{text}).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b));
+let talk=0;
+async function say(parts,mine){const my=++talk,ok=()=>mine===call&&my===talk&&state==='speaking';set('speaking');let next=sound(parts[0]);next.catch(()=>{});
+ for(let i=0;i<parts.length;i++){const now=await next;if(!ok())return false;if(parts[i+1]){next=sound(parts[i+1]);next.catch(()=>{})}await play(now);if(!ok())return false}return true}
+function play(b){return new Promise(done=>{const s=ctx.createBufferSource(),a=ctx.createAnalyser(),d=new Uint8Array(a.fftSize);s.buffer=b;s.connect(a);a.connect(ctx.destination);playing=s;const move=()=>{if(playing!==s)return;a.getByteTimeDomainData(d);level(Math.max(...d.map(x=>Math.abs(x-128)))/70);requestAnimationFrame(move)};s.onended=()=>{if(playing===s)playing=null;done()};s.start();move()})}
+const hush=()=>{const s=playing;playing=null;try{s?.stop()}catch{}};
+
+// Listening. A turn ends after a short silence.
+let buffer=[],talking=false,loud=0,quiet=0;const RATE=16000,BLOCK=1024;
+function block(b){if(state!=='listening'&&state!=='hearing')return;if(keys){buffer=[];talking=false;loud=0;return} // you are typing, so the microphone waits
+ const v=Math.sqrt(b.reduce((s,x)=>s+x*x,0)/b.length),on=v>Math.max(.012,noise*3);if(!talking&&!on)noise=noise*.95+v*.05;level(v*7);buffer.push(b);
+ if(!talking){if(buffer.length>8)buffer.shift();loud=on?loud+1:0;if(loud>=2){talking=true;quiet=0;set2('hearing')}else if(!nudged&&performance.now()-quietSince>14000){nudged=true;speakOnly(['I am still here. Take your time.'])}return}
+ quiet=on?0:quiet+1;if(quiet*BLOCK/RATE>.95||buffer.length*BLOCK/RATE>25){const all=buffer;buffer=[];talking=false;heard(all)}}
+const set2=s=>{state=s;$('phone').dataset.state=s;$('state').textContent=WORDS[s]};
+function wav(blocks){const n=blocks.length*BLOCK,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,RATE,true);v.setUint32(28,RATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);let o=44;for(const b of blocks)for(const x of b){v.setInt16(o,Math.max(-1,Math.min(1,x))*32767,true);o+=2}return v.buffer}
+async function heard(blocks){const mine=call;set('thinking');try{const r=await(await post('/listen',wav(blocks),'audio/wav')).json();if(mine!==call)return;if(!r.text||keys)return set('listening');if(!r.sure){add('agent','Sorry, I did not hear that well. Please say it again.');return speakOnly(['Sorry, I did not hear that well. Please say it again.'])}await turn(r.text,true)}catch(e){fail(e,mine)}}
+async function speakOnly(parts){const mine=call;try{if(await say(parts,mine))set('listening')}catch(e){fail(e,mine)}}
+function fail(e,mine){if(mine!==call)return;add('agent',e instanceof TypeError?'I lost the connection. Please say that again.':e.message);set('listening')}
+
+// One turn: the words go to the same agent as the chat.
+async function turn(text,voice){const mine=call;nudged=false;add('me',text);set('thinking');
+ const slow=setTimeout(()=>{if(mine===call&&state==='thinking'&&!first)sound(text.split(' ').length>8?'Thank you for telling me. I am writing that down.':'Okay, one moment.').then(b=>{if(mine===call&&state==='thinking')play(b)}).catch(()=>{})},2200);let first=null;
+ const show=d=>{if(!d.warm||!d.done||mine!==call)return;clearTimeout(slow);add('agent',d.warm);first=(async()=>{const b=await sound(d.warm);while(playing)await new Promise(f=>setTimeout(f,60));if(mine===call&&state==='thinking')await play(b)})().catch(()=>{})};
+ try{const r=await live({id,text,voice,phone:true},show);clearTimeout(slow);if(mine!==call)return;await first;while(playing)await new Promise(f=>setTimeout(f,60));if(mine!==call)return;if(r.speech.join(''))add('agent',written(r.speech));if(!r.bye){paint(r);ask(r.wants)}if(!await say(r.speech,mine))return;if(r.bye)return stop();set('listening')}catch(e){clearTimeout(slow);fail(e,mine)}}
+async function start(){const mine=++call;set('ringing');hurt=0;oldLog=[];nudged=false;$('said').replaceChildren();$('saved').hidden=true;keys='';send=false;ask(null);
+ try{ctx=new AudioContext({sampleRate:RATE});await ctx.resume();let stream=null;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}})}catch{}
+  if(mine!==call){stream?.getTracks().forEach(t=>t.stop());return}
+  if(stream){mic=stream;const code='registerProcessor("ear",class extends AudioWorkletProcessor{b=new Float32Array('+BLOCK+');n=0;process(i){const c=i[0][0];if(c)for(const x of c){this.b[this.n++]=x;if(this.n==='+BLOCK+'){this.port.postMessage(this.b.slice());this.n=0}}return true}})',url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);src=ctx.createMediaStreamSource(stream);const n=new AudioWorkletNode(ctx,'ear');n.port.onmessage=e=>{if(mine===call)block(e.data)};src.connect(n)}
+  const r=await(await post('/chat-message',{phone:true})).json();if(mine!==call)return;id=r.id;began=Date.now();clearInterval(tick);tick=setInterval(()=>{const s=Math.floor((Date.now()-began)/1000);$('time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},500);
+  if(!stream)add('agent','I cannot use your microphone. You can type what you would say.');add('agent',written(r.speech));paint(r);if(await say(r.speech,mine))set('listening')}
+ catch(e){if(mine===call){stop();add('agent',e instanceof TypeError?'The app is not running. Start app.py and reload this page.':e.message)}}}
+function stop(){call++;clearTimeout(wait);keys='';send=false;hush();clearInterval(tick);mic?.getTracks().forEach(t=>t.stop());mic=src=null;ctx?.close().catch(()=>{});ctx=null;set('ended')}
+$('go').onclick=start;$('end').onclick=stop;$('cut').onclick=()=>{hush();set('listening')};
+const ready=()=>['listening','hearing','speaking'].includes(state);
+// The keys. A full number is sent by itself after a short pause. # sends right away. Nothing you press is lost.
+const NEED={policy:['Policy number: 4 digits. To try: 1001',4],zip:['ZIP code: 5 digits. To try: 11111',5]};
+let keys='',send=false,wants=null,wait=0;
+const show=()=>{$('typed').textContent=keys.padEnd(NEED[wants]?.[1]||0,'·')};
+function ask(w){wants=w||null;$('need').textContent=NEED[wants]?NEED[wants][0]+'. It is sent by itself.':'You can type numbers here. Press # to send.';show()}
+const full=()=>wants==='policy'?[4,5,9].includes(keys.length):wants==='zip'&&[5,9].includes(keys.length);
+function later(ms){clearTimeout(wait);wait=setTimeout(()=>{if(!keys||!(send||full()))return;if(!ready())return later(200);const x=keys;keys='';send=false;show();hush();turn(x,false)},ms)}
+function press(k){if(k==='#'){if(keys){send=true;later(0)}return}
+ if(state==='speaking'||state==='hearing'){hush();set('listening')}
+ send=false;keys=k==='Delete'?keys.slice(0,-1):keys.length<9?keys+k:keys;show();later(1300)}
+$('digits').append(...['1','2','3','4','5','6','7','8','9','Delete','0','#'].map(k=>{const b=el('button',k==='Delete'?'⌫':k);if(k==='Delete')b.setAttribute('aria-label','Delete');if(k==='#')b.setAttribute('aria-label','# send');b.onmousedown=e=>e.preventDefault();b.onclick=()=>press(k);return b}));
+addEventListener('keydown',e=>{if($('pad').hidden||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('textarea,input'))return;const k=/^[0-9#]$/.test(e.key)?e.key:e.key==='Backspace'?'Delete':e.key==='Enter'&&!e.target.closest?.('button,a')?'#':'';if(k){e.preventDefault();press(k)}});
+$('write').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(!t||!ready())return;hush();$('text').value='';turn(t,true)};$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('write').requestSubmit()}};
+$('damage').append(meter({percent:0,parts:[]}));addEventListener('pagehide',()=>{if(ctx)stop()});
+</script></body></html>

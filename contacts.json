@@ -1,0 +1,12 @@
+[
+ {"number": "SD-1001", "zip": "11111", "name": "Ana Rivera", "phone": "504-555-0101", "agreed": true},
+ {"number": "SD-1011", "zip": "11111", "name": "Marcus Bell", "phone": "504-555-0111", "agreed": true},
+ {"number": "SD-1012", "zip": "11111", "name": "Rosa Delgado", "phone": "504-555-0112", "agreed": false},
+ {"number": "SD-1013", "zip": "11111", "name": "Henry Fontaine", "phone": "504-555-0113", "agreed": true},
+ {"number": "SD-1014", "zip": "11111", "name": "Linh Pham", "phone": "", "agreed": true},
+ {"number": "SD-1002", "zip": "22222", "name": "Ben Carter", "phone": "504-555-0102", "agreed": true},
+ {"number": "SD-1021", "zip": "22222", "name": "Gloria Washington", "phone": "504-555-0121", "agreed": true},
+ {"number": "SD-1003", "zip": "33333", "name": "Chloe Tran", "phone": "504-555-0103", "agreed": true},
+ {"number": "SD-1031", "zip": "33333", "name": "Omar Haddad", "phone": "504-555-0131", "agreed": false},
+ {"number": "SD-1004", "zip": "44444", "name": "David Moss", "phone": "504-555-0104", "agreed": false}
+]

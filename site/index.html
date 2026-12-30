@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StormSense AI: the right family first</title>
+<meta name="description" content="An AI agent that takes insurance claims after a hurricane and shows staff which family needs help first. Built by Wajid Shaik.">
+<meta property="og:title" content="StormSense AI: the right family first">
+<meta property="og:description" content="An AI agent for the first hours after a hurricane. Watch the one-minute video.">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header>
+  <a class="brand" href="#top"><img src="logo.svg" alt="" width="34" height="34">StormSense AI</a>
+  <nav aria-label="Page"><a href="#try">Try it</a><a href="#how">How it works</a><a href="#code">Code</a></nav>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <h1>When everyone calls at once, help the right family <em>first.</em></h1>
+    <p class="lead">StormSense AI takes insurance claims after a hurricane, by chat or phone call. It finds the families in danger and puts them at the top of the list for staff.</p>
+    <p class="note">Built by Wajid Shaik. The insurer and the families are made up.</p>
+  </div>
+  <figure class="film">
+    <video controls playsinline preload="metadata" poster="poster.jpg" src="video.mp4" aria-describedby="film-text"></video>
+    <figcaption id="film-text">61 seconds, with sound. Meet Carl, a wet carpet who wants to go first. All the words are on the screen too.</figcaption>
+  </figure>
+</section>
+
+<section class="try" id="try">
+  <div class="try-text">
+    <h2>It is 2 AM. Four people call. You choose.</h2>
+    <p>Press the callers in the order you would help them. Then see what the rules say.</p>
+    <p class="say" id="say" aria-live="polite">Who do you help first?</p>
+    <button id="again" hidden>Start again</button>
+  </div>
+  <ol class="calls" id="calls"></ol>
+  <svg id="carl" viewBox="0 0 360 470" aria-hidden="true"><ellipse cx="180" cy="452" rx="170" ry="17" fill="#3aa5c9" opacity=".6"/><g stroke="#ffe3b0" stroke-width="9" stroke-linecap="round" id="hair"></g><path d="M62 235Q18 250 20 205M298 235Q342 250 340 205" stroke="#b8402c" stroke-width="22" stroke-linecap="round" fill="none"/><path d="M60 52Q180 34 300 52Q312 240 300 422Q180 440 60 422Q48 240 60 52Z" fill="#d8543b"/><path d="M80 74Q180 58 280 74Q290 240 280 400Q180 416 80 400Q70 240 80 74Z" fill="none" stroke="#ffc061" stroke-width="9"/><path d="M180 300l34 38-34 38-34-38zM112 318l17 20-17 20-17-20zM248 318l17 20-17 20-17-20z" fill="#8f2d3e"/><circle cx="136" cy="156" r="43" fill="#fff"/><circle cx="224" cy="156" r="43" fill="#fff"/><g fill="#12222c"><circle cx="136" cy="156" r="19"/><circle cx="224" cy="156" r="19"/></g><path id="mouth" d="M140 230Q180 272 220 230" fill="none" stroke="#4a1220" stroke-width="10" stroke-linecap="round"/></svg>
+</section>
+
+<section class="how" id="how">
+  <h2>The AI reads. Rules decide. A person approves every dollar.</h2>
+  <div class="story">
+    <figure><img src="chat.jpg" width="1131" height="972" alt="The chat page. A customer writes about a tree on the roof, and the agent marks the words it used as proof." loading="lazy"></figure>
+    <ol class="steps">
+      <li><h3>The family tells the story</h3><p>In their own words, by chat or by call. No long form.</p></li>
+      <li><h3>The AI finds the facts</h3><p>Each fact needs the caller's own words as proof. No proof, no fact.</p></li>
+      <li><h3>Plain rules sort the claims</h3><p>The same facts always give the same answer. Families in danger go to the top.</p></li>
+      <li><h3>Staff take the next family</h3><p>One press gives them the most urgent one. Two people never get the same family.</p></li>
+      <li><h3>A person says yes or no to money</h3><p>The code blocks hotel money over the policy limit, even if a person asks for it.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="alarm">
+  <h2>The AI can raise an alarm. It cannot cancel one.</h2>
+  <p>If a caller says "smoke" or "my dad is trapped", the questions stop. The agent tells them to call 911 and passes them to a person. Only a clear answer from the caller can say that nobody is in danger.</p>
+</section>
+
+<section class="honest">
+  <h2>What went wrong, and what is missing</h2>
+  <div class="two">
+    <div><h3>In my tests</h3><p>In small tests with made-up stories, the online AI found 21 of 21 facts. It also added one that was wrong. Now code blocks that kind of mistake.</p><p>In my own test calls, the agent asked the same thing twice and did not understand broken English. I turned those kinds of mistakes into tests.</p></div>
+    <div><h3>Before a real insurer could use it</h3><ul><li>A private AI under the insurer's own contract</li><li>A real phone line and a real policy system</li><li>An encrypted database, and rules for deleting old claims</li><li>A security test by an outside team</li></ul></div>
+  </div>
+</section>
+
+<section class="code" id="code">
+  <div>
+    <h2>See how it is built</h2>
+    <p>Python, LangGraph, LangChain, MCP and SQLite. It can run with a free AI on your own computer, so nothing leaves it.</p>
+    <p>This website is a tour. The working app runs on a computer, not here.</p>
+    <a class="button" href="https://github.com/WajidShaik10/stormsense-ai">Open the code on GitHub</a>
+  </div>
+  <figure><img src="my-claims.jpg" width="1131" height="972" alt="The customer page, where a family sees only its own claims and answers." loading="lazy"></figure>
+</section>
+</main>
+
+<footer><p>Built by Wajid Shaik with Claude Code. House photo: Roger Starnes Sr, Unsplash.</p><p>In a real emergency, call 911.</p></footer>
+<script src="site.js"></script>
+</body>
+</html>

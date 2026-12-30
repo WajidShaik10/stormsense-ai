@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StormSense AI claim check</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/logo.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo.png?v=2">
+<link rel="stylesheet" href="/style.css"></head><body class="rules">
+<header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#58b4cc"/><path d="M7 13h12.5a3.5 3.5 0 1 0-3.4-4.4M7 18h16a3.3 3.3 0 1 1-3.2 4.2M7 23h7" fill="none" stroke="#10243a" stroke-width="2.6" stroke-linecap="round"/></svg>StormSense AI</h1><nav aria-label="Pages"><a href="/chat">Chat</a><a href="/call">Call</a><a href="/my">My claims</a><a href="/desk">Staff</a><a href="/warn">Storm text</a><a href="/" aria-current="page">Rules</a></nav><p>Plain rules, no AI. All families are made up.</p></header>
+<div class="hero"><div class="say"><h2>How bad is it?</h2><p id="lead">Guess first. Then see what the rules say.</p><div id="tags"></div></div></div>
+<main>
+<section><label for="family">Choose a family</label><select id="family"></select>
+<div id="quiz"><p id="story"></p><h2>What is your guess?</h2><div class="guess" id="guess"></div></div>
+<form id="own" hidden></form>
+<div id="answer" aria-live="polite"></div></section>
+<section><h2>What the rules found</h2><p id="wait"></p><ul id="levels"></ul>
+<div id="jobsbox" hidden><h2>Jobs to do</h2><ul id="jobs"></ul></div></section>
+</main>
+<script src="/storm.js"></script>
+<script src="/house.js"></script>
+<script>
+const $=id=>document.getElementById(id),LEVELS=['Safety first','Severe Loss','Major Loss','Moderate Loss','Minor Loss'],GUESS=[...LEVELS].reverse().concat('Ask a person');
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+const pill=x=>{const e=el('span',x,'pill');e.dataset.level=x;return e};
+let data,turn=0;
+function clear(){turn++;$('answer').replaceChildren();$('levels').replaceChildren();$('jobs').replaceChildren();$('jobsbox').hidden=true;$('wait').hidden=false}
+const draw=f=>{const y=k=>f[k]==='yes',h=k=>f.also.includes(k);scene({water:f.water_feet,power:y('power_out'),gone:y('destroyed'),danger:y('in_danger'),fire:y('fire_or_gas'),tree:h('tree_on_house'),leak:h('roof_leak')||h('part_of_roof_gone'),wet:f.also.length})};
+function show(){clear();const own=$('family').value==='own';if(own)scene({});else draw(data.families[$('family').value].facts);$('quiz').hidden=own;$('own').hidden=!own;
+ $('wait').textContent=own?'Answer the questions, then press the button.':'Make a guess to see the answer.';
+ if(own)return;const f=data.families[$('family').value];$('story').textContent=f.story;
+ $('guess').replaceChildren(...GUESS.map(n=>{const b=el('button',n);b.type='button';b.onclick=()=>{for(const x of $('guess').children)x.classList.toggle('picked',x===b);run(f.facts,n)};return b}))}
+async function run(facts,guess){const mine=++turn;let r;
+ try{const res=await fetch('/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(facts)});r=await res.json();if(!res.ok)throw Error(r.error)}
+ catch(e){if(mine===turn){clear();$('answer').append(el('p',e instanceof TypeError?'The app is not running. Start app.py and try again.':e.message,'wrong'))}return}
+ if(mine!==turn)return;draw(facts);const a=[];
+ if(guess)a.push(guess===r.result?el('p','Yes, you got it.','right'):el('p',`Not this one. You said ${guess}.`,'wrong'));
+ a.push(pill(r.result),el('p',r.next_step),meter(r.damage));
+ if(r.result==='Safety first')a.push(el('p','When everyone is safe, the claim is: '+r.claim+'.'));
+ if(r.claim==='Ask a person'&&r.at_least!=='Minor Loss')a.push(el('p','While they wait, treat it as at least a '+r.at_least+'.'));
+ a.push(...r.notes.map(n=>el('p',n,'note')));$('answer').replaceChildren(...a);
+ $('wait').hidden=true;$('levels').replaceChildren(...LEVELS.map((level,n)=>{const f=r.found.filter(x=>x.level===level),m=r.missing.filter(x=>x.level===level);
+  const li=el('li','','level'+(f.length?' has':'')+(level===r.result?' top':'')); li.dataset.level=level;li.style.animationDelay=n*.09+'s';li.append(el('b',level),...f.map(x=>el('div',x.words)),...m.map(x=>el('div','Not sure: '+x.words,'unsure')));
+  if(!f.length&&!m.length)li.append(el('div','Nothing found'));return li}));
+ $('jobs').replaceChildren(...r.jobs.map(j=>{const li=el('li','');li.append(el('b',j.who),el('span',j.job));return li}));$('jobsbox').hidden=!r.jobs.length}
+function build(){const ask=(k,q)=>{const l=el('label',q);l.htmlFor=k;const s=el('select','');s.id=k;for(const [v,t] of [['unsure','Not sure'],['no','No'],['yes','Yes']]){const o=el('option',t);o.value=v;s.append(o)}$('own').append(l,s)};
+ for(const k in data.must_ask)ask(k,data.must_ask[k]);
+ const l=el('label','How deep is the water, in feet? Leave empty if not sure.');l.htmlFor='water';const i=el('input','');i.id='water';i.type='number';i.min=0;i.step='any';$('own').append(l,i);
+ const fs=el('fieldset','');fs.append(el('legend','What else did they tell you?'));for(const k in data.also){const t=el('label','','tick'),c=el('input','');c.type='checkbox';c.value=k;t.append(c,el('span',data.also[k][0]));fs.append(t)}$('own').append(fs);
+ ask('flood_covered','Does the policy cover flood?');ask('wind_covered','Does the policy cover wind?');$('own').append(el('button','Show the answer','main'))}
+$('own').onsubmit=e=>{e.preventDefault();const f={also:[...document.querySelectorAll('fieldset :checked')].map(c=>c.value)};for(const s of $('own').querySelectorAll('select'))f[s.id]=s.value;f.water_feet=$('water').value===''?'unsure':Number($('water').value);run(f).then(()=>{if(innerWidth<=760)$('answer').scrollIntoView()})};
+$('own').oninput=clear;$('family').onchange=show;
+fetch('/data').then(r=>r.json()).then(d=>{data=d;d.families.forEach((f,i)=>{const o=el('option',`${i+1}. ${f.name}`);o.value=i;$('family').append(o)});const o=el('option','Make your own house');o.value='own';$('family').append(o);build();show()});
+</script></body></html>

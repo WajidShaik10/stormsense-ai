@@ -1,0 +1,8 @@
+# Secret keys: never in git
+*.env
+# Saved chats, claims and accounts
+*.db
+*.db-*
+.venv/
+__pycache__/
+.DS_Store

@@ -1,0 +1,6 @@
+[
+ {"number": "SD-1001", "zip": "11111", "name": "Ana Rivera", "active": true, "wind": true, "flood": true, "deductible": 1000, "hotel_limit": 3000},
+ {"number": "SD-1002", "zip": "22222", "name": "Ben Carter", "active": true, "wind": true, "flood": false, "deductible": 2500, "hotel_limit": 2000},
+ {"number": "SD-1003", "zip": "33333", "name": "Chloe Tran", "active": false, "wind": true, "flood": true, "deductible": 1000, "hotel_limit": 3000},
+ {"number": "SD-1004", "zip": "44444", "name": "David Moss", "active": true, "wind": false, "flood": true, "deductible": 1500, "hotel_limit": 0}
+]

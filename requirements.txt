@@ -1,0 +1,11 @@
+# Python 3.14, on a Mac
+faster-whisper==1.2.1
+langchain-core==1.2.23
+langchain-openai==1.1.12
+langfuse==5.4.0
+langgraph==1.1.4
+numpy==2.4.3
+openai==2.30.0
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+pillow==12.1.1

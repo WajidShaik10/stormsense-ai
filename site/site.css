@@ -1,0 +1,32 @@
+:root{color-scheme:dark;--ground:#06141d;--deep:#0b2230;--ink:#ecf5f8;--soft:#a9c0cb;--aqua:#6fd3ea;--coral:#ff7d5c;--gold:#ffc061;--line:#ffffff24;--pad:clamp(20px,6vw,96px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--ground);color:var(--ink);font:18px/1.6 "Avenir Next","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3{margin:0;letter-spacing:-.03em;line-height:1.08;font-weight:800;text-wrap:balance}h2{font-size:clamp(32px,4.6vw,60px);max-width:17em}h3{font-size:22px;letter-spacing:-.015em}
+p{margin:12px 0 0;max-width:60ch;color:var(--soft)}figure{margin:0}img,video{display:block;width:100%;height:auto}a{color:var(--aqua)}[hidden]{display:none!important}button{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;z-index:9;background:#fff;color:#000;padding:10px 16px}
+header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px var(--pad);background:#06141dd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand img{width:34px;flex:none}.brand{white-space:nowrap;display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-weight:700}nav{display:flex;gap:clamp(14px,3vw,34px)}nav a{white-space:nowrap;color:var(--soft);text-decoration:none;font-weight:600;padding:8px 0}nav a:hover{color:var(--ink)}
+.hero{position:relative;min-height:100svh;padding:130px var(--pad) 80px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(28px,5vw,80px);align-items:center;background:linear-gradient(90deg,#06141df0 20%,#06141d8c 70%,#06141dc9),linear-gradient(#06141d00 70%,#06141d),url(house.jpg) center 40%/cover}
+#rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hero-in,.film{position:relative}
+h1{font-size:clamp(42px,5.6vw,84px);line-height:1}h1 em{font-style:normal;color:var(--coral)}
+.lead{font-size:clamp(18px,1.5vw,22px);color:#d5e4ea;margin-top:24px}.note{font-size:16px;color:var(--gold)}
+.film video{border-radius:20px;box-shadow:0 40px 100px #000a,0 0 0 1px var(--line);background:#000;aspect-ratio:16/9}.film figcaption{margin-top:14px;font-size:16px;color:#c3d6de}
+.try{position:relative;background:var(--gold);color:#2b1503;padding:110px var(--pad);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);overflow:hidden}
+.try p{color:#5a3309}.try .say{min-height:4.8em;font-size:22px;line-height:1.4;font-weight:700;color:#2b1503;margin-top:28px}
+.calls{list-style:none;margin:0;padding:0;display:grid;gap:14px;align-content:start;position:relative;z-index:1}
+.calls button{width:100%;min-height:92px;display:flex;align-items:center;gap:20px;text-align:left;font-weight:700;font-size:clamp(18px,1.7vw,23px);line-height:1.3;color:#fff;background:#0b2230;border:0;border-radius:18px;padding:18px 24px;cursor:pointer;transition:transform .18s,background .18s}
+.calls button:hover:not(:disabled){transform:translateX(-8px)}.calls button:disabled{cursor:default}.calls button[data-right=yes]{background:#0f5a44}.calls button[data-right=no]{background:#8a2a1e}
+.calls i{flex:none;width:46px;height:46px;border-radius:50%;border:2px dashed #ffffff66;display:grid;place-items:center;font-style:normal;font-weight:800}.calls .in i{border-style:solid;border-color:#fff}.calls small{display:block;font-weight:500;font-size:16px;color:#cfe0e7;margin-top:2px}
+#carl{position:absolute;width:190px;left:var(--pad);bottom:-46px;transform-origin:50% 100%;animation:sway 3.4s ease-in-out infinite}.try-text{padding-bottom:190px}
+@keyframes sway{50%{transform:rotate(4deg)}}
+#again,.button{display:inline-block;margin-top:22px;font-weight:700;font-size:18px;line-height:1;padding:18px 28px;border-radius:99px;border:0;cursor:pointer;text-decoration:none}#again{background:#2b1503;color:#fff;position:relative;z-index:1}.button{background:var(--coral);color:#2a0b02}.button:hover{background:#ff9a7f}
+.how{padding:130px var(--pad)}.story{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,6vw,100px);margin-top:64px;align-items:start}.story figure{position:sticky;top:110px}.story img,.code img{border-radius:20px;box-shadow:0 30px 80px #0008,0 0 0 1px var(--line)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;padding:26px 0 26px 64px;position:relative;border-top:1px solid var(--line)}.steps li:first-child{border:0;padding-top:0}.steps li:before{content:counter(s);position:absolute;left:0;font-size:40px;line-height:1;font-weight:800;color:var(--aqua)}.steps p{margin-top:8px}
+.alarm{background:#a82c22;padding:120px var(--pad)}.alarm h2{font-size:clamp(38px,6.4vw,92px);max-width:13em}.alarm p{color:#ffe3de;font-size:clamp(18px,1.5vw,22px);margin-top:28px}
+.honest{padding:130px var(--pad)}.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,100px);margin-top:48px}.two ul{margin:12px 0 0;padding-left:20px;color:var(--soft)}.two li{margin-top:8px}
+.code{background:var(--deep);padding:120px var(--pad);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,6vw,100px);align-items:center}
+footer{padding:40px var(--pad) 56px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 40px;font-size:16px}footer p{margin:0}
+@media(max-width:860px){.hero,.try,.story,.two,.code{grid-template-columns:minmax(0,1fr)}.hero{padding-top:110px;min-height:0;background:linear-gradient(#06141dbf,#06141de6 60%,#06141d),url(house.jpg) center/cover}.story figure{position:static}.try,.how,.alarm,.honest,.code{padding-top:80px;padding-bottom:80px}.try{padding-bottom:230px}.try-text{padding-bottom:0}#carl{width:150px;left:auto;right:24px;bottom:-30px}.try .say{min-height:0}}
+@media(max-width:460px){nav a{font-size:15px}nav{gap:14px}.brand{font-size:0;gap:0}.calls button{padding:16px 18px;gap:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#carl{animation:none}.calls button{transition:none}}

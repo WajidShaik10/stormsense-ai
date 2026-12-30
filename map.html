@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StormSense AI map</title>
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/logo.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo.png?v=2">
+<link rel="stylesheet" href="/style.css"></head><body class="desk map">
+<header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#58b4cc"/><path d="M7 13h12.5a3.5 3.5 0 1 0-3.4-4.4M7 18h16a3.3 3.3 0 1 1-3.2 4.2M7 23h7" fill="none" stroke="#10243a" stroke-width="2.6" stroke-linecap="round"/></svg>StormSense AI</h1><nav aria-label="Pages"><a href="/chat">Chat</a><a href="/call">Call</a><a href="/my">My claims</a><a href="/desk" aria-current="page">Staff</a><a href="/warn">Storm text</a><a href="/">Rules</a></nav><p><span id="me"></span></p></header>
+<div class="hero"><div class="say"><h2>How everything connects</h2><p id="lead">One shared map. In tech words: an ontology.</p><div id="tags"></div></div></div>
+<main><section><h2>Choose a claim</h2><p class="soft">See the real things around it.</p><label for="which">Claim</label><select id="which"></select><h2 class="gap">What the words mean</h2><ul id="things" class="ticks"></ul></section>
+<section><h2 id="title">The map</h2><p class="soft" id="how"></p><div id="picture"></div><h2 class="gap">What staff can do</h2><p class="soft">Staff can change claims only in these ways. Each one has a rule in code.</p><ul id="actions" class="ticks"></ul></section></main>
+<script src="/storm.js"></script>
+<script src="/house.js"></script>
+<script>
+const $=i=>document.getElementById(i),el=(t,x,c,...k)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;e.append(...k);return e};
+let data=null;
+// Every thing with the things it points to. The same words as in ontology.py.
+function rows(things,links,name){return things.map(t=>{const box=el('div',null,'thing',el('span',t.kind,'kind'),el('strong',t.title));box.dataset.kind=t.kind;
+ if(t.facts?.length)box.append(el('span',t.facts.join(' · '),'soft'));const out=links.filter(l=>l.start===t.id);
+ if(out.length)box.append(el('ul',null,'',...out.map(l=>el('li',null,'',el('em',l.words),' ',el('b',name(l.end))))));return box})}
+function paint(){const pick=$('which').value,c=data.claims.find(x=>String(x.id)===pick);
+ if(c){const of=id=>{const t=c.things.find(x=>x.id===id);return t.title};$('title').textContent=c.title;$('how').textContent=`${c.things.length} things and ${c.links.length} links around this claim.`;$('picture').replaceChildren(...rows(c.things,c.links,of))}
+ else{$('title').textContent='The map';$('how').textContent='The kinds of things, and how they connect.';$('picture').replaceChildren(...rows(data.things.map(t=>({id:t.name,kind:t.name,title:t.means})),data.links,x=>x))}}
+$('which').onchange=paint;signedIn();scene({});
+fetch('/ontology').then(r=>{if(r.status===401)signedOut();if(!r.ok)throw 0;return r.json()}).then(j=>{data=j;$('which').append(new Option('The whole map, no customer',''),...j.claims.map(c=>new Option(c.title===`Claim ${c.id}`?c.title:`Claim ${c.id}, ${c.title}`,c.id)));
+ $('things').replaceChildren(...j.things.map(t=>el('li',null,'',el('b',t.name+': '),t.means)));$('actions').replaceChildren(...j.actions.map(a=>el('li',null,'',el('b',a.name+'. '),a.rule+'.')));paint()}).catch(()=>{$('how').textContent='The app is not running.'});
+</script></body></html>

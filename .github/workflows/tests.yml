@@ -1,0 +1,32 @@
+# CI: every change runs all the tests. No keys and no online AI are needed.
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: macos-latest   # the voice test needs the Mac's own voice
+    timeout-minutes: 20
+    env:
+      STORM_AI: local
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: whisper-base
+      - name: Get the free listening model
+        run: HF_HUB_OFFLINE=0 python -c "from faster_whisper import download_model; download_model('base')"
+      - name: Run every test file
+        run: ls test_*.py | xargs -P 3 -n 1 sh -c 'python "$0" > "$0.log" 2>&1 && echo "pass $0" || { echo "::error::$0 failed"; tail -20 "$0.log"; exit 1; }'
