@@ -4,6 +4,8 @@
 
 After a hurricane, thousands of families call their insurer at once. StormSense AI takes the first report by chat or phone call, and shows staff which family needs help first. A person makes every decision about money.
 
+**See it: [stormsense-ai.vercel.app](https://stormsense-ai.vercel.app)** (a one-minute video and a short game)
+
 ![The chat page](docs/chat.jpg)
 
 The insurer, the families and the policies are made up. Nobody uses it for real claims, and no real text or call is sent.
