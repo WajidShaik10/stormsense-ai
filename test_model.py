@@ -39,16 +39,20 @@ assert "SD-1001" not in body["messages"][1]["content"] and "11111" not in body["
 form = body["response_format"]["json_schema"]; assert form["strict"] is True and form["schema"]["additionalProperties"] is False and form["schema"]["properties"]["facts"]["items"]["additionalProperties"] is False and "maxItems" not in sent
 # The backup: limit used up, wrong key, server broken. The local AI answers, and the online one is not asked again at once.
 for Fake.code in (429, 401, 500):
-    OnlineFirst.rest_until = 0
-    assert run() == GOOD and who() == ["online", "local"], (Fake.code, who())
+    OnlineFirst.rests = {}
+    assert run() == GOOD and who() == ["online"] * (1 if Fake.code == 401 else 3) + ["local"], (Fake.code, who())
     assert run() == GOOD and who() == ["local"], who()
-Fake.code, OnlineFirst.rest_until = 200, 0; run(); assert who() == ["online"]
+Fake.code, OnlineFirst.rests = 200, {}; run(); assert who() == ["online"]
+# One AI is resting: the next online one answers, in the same strict shape.
+import time
+OnlineFirst.rests = {model.ONLINE_MODEL: time.time() + 60}; assert run() == GOOD and who() == ["online"] and Fake.seen[0][1]["model"] == model.SPARE_MODELS[0] and Fake.seen[0][1]["response_format"]["json_schema"]["strict"] is True
+OnlineFirst.rests = {}
 # The kind words use the same backup.
 writer = make_writer(HERE + "/v1", "test-key", HERE + "/online")
 Fake.seen.clear(); assert react("a tree fell on my roof", [], writer=writer).startswith("I'm so sorry.") and who() == ["online"]
-Fake.code = 429; Fake.seen.clear(); assert react("a tree fell on my roof", [], writer=writer).startswith("I'm so sorry.") and who() == ["online", "local"]
+Fake.code = 429; Fake.seen.clear(); assert react("a tree fell on my roof", [], writer=writer).startswith("I'm so sorry.") and who() == ["online"] * 3 + ["local"]
 # A finished list of empty answers is cleaned, but not read a second time.
-Fake.code, OnlineFirst.rest_until = 200, 0
+Fake.code, OnlineFirst.rests = 200, {}
 Fake.answer = {"facts": [{"words": "hello", "fact": f, "answer": "no"} for f in ("destroyed", "power_out", "fire_or_gas")], "question": "time"}
 Fake.seen.clear(); assert ask(chain, INSTRUCTIONS, "hello", no_list) == {"facts": [], "question": "time"} and len(who()) == 1
 # Parts in another order are put right, so the page can show the facts.

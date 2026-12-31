@@ -62,7 +62,7 @@ You need a Mac (the voice uses the Mac's own `say`) and Python 3.14.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+.venv/bin/pip install -r requirements-mac.txt
 ```
 
 Choose an AI:
@@ -107,7 +107,19 @@ for t in test_*.py; do STORM_AI=local .venv/bin/python $t || echo "FAILED: $t"; 
 
 ## The website
 
-`site/` is a small page that shows the project: a one-minute video, a short game and how it works. It has no server and no build step. On Vercel, import this repo and set the Root Directory to `site`.
+https://stormsense-ai.vercel.app has the whole app: chat, call, customer page and staff pages. The login page shows two ready logins.
+
+- **Every visitor gets a private copy.** The copy lives in the visitor's own browser, packed and signed. The server opens it for one request, does the work and forgets it. So many people can share one login, and nobody sees what another person wrote. See `online.py` and `online.js`.
+- **Free AI with limits.** Three online AIs take turns. If all free limits are used up, the agent asks short yes and no questions instead.
+- **The browser listens and speaks** on the call page, because the Mac voice is not there.
+
+`build_online.py` puts the pages in `dist/`. `site/` has the front page. `make_start.py` makes the made-up families in `start.db`. On Vercel, import this repo, keep the Root Directory empty and add `GROQ_API_KEY`.
+
+To try it on your own computer:
+
+```bash
+.venv/bin/python build_online.py && .venv/bin/python online.py
+```
 
 Every change runs all the tests on GitHub (`.github/workflows/tests.yml`). Vercel can wait for that check, called `tests`, before the website changes.
 

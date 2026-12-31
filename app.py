@@ -103,7 +103,7 @@ class Page(BaseHTTPRequestHandler):
             self.send(200, {"first": staff.is_new()})
         elif self.path == "/privacy":
             self.send(200, (HERE / "privacy.html").read_bytes(), "text/html")
-        elif self.path == "/":
+        elif self.path in ("/", "/rules"):
             self.send(200, (HERE / "page.html").read_bytes(), "text/html")
         elif self.path == "/chat":
             self.send(200, (HERE / "chat.html").read_bytes(), "text/html")

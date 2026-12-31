@@ -21,7 +21,8 @@ jobs:
         with:
           python-version: "3.14"
           cache: pip
-      - run: pip install -r requirements.txt
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-mac.txt
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface

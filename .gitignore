@@ -6,3 +6,7 @@
 .venv/
 __pycache__/
 .DS_Store
+
+# The public website starts with this one. Everything in it is made up
+!start.db
+dist/

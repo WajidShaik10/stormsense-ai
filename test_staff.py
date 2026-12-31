@@ -66,7 +66,7 @@ assert ask("/claims", ticket=sam)[0] == 401 and ask("/login", {"name": "Sam", "p
 got = []; many = [threading.Thread(target=lambda: got.append(ask("/login", {"name": "Maya", "password": "wrong words"})[1]["error"])) for _ in range(20)]
 [t.start() for t in many]; [t.join() for t in many]; assert got.count(staff.WRONG) == staff.TRIES, got
 assert "Too many" in ask("/login", {"name": "Maya", "password": A})[1]["error"]
-staff._wrong["maya"] = (staff.TRIES, time.time() - staff.REST - 1); assert ask("/login", {"name": "Maya", "password": A})[0] == 200
+staff._wrong[(None, "maya")] = (staff.TRIES, time.time() - staff.REST - 1); assert ask("/login", {"name": "Maya", "password": A})[0] == 200
 
 # A sign in ends after one shift, and when they sign out.
 real = time.time; time.time = lambda: real() + staff.HOURS * 3600 + 5; late = staff.who_is(maya); time.time = real; assert late is None and staff.who_is(maya)

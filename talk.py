@@ -10,7 +10,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 from openai import OpenAIError
 
-from model import ADDRESS, KEY, LOCAL_MODEL, ONLINE_ADDRESS, with_backup
+from model import ADDRESS, KEY, LOCAL_MODEL, ONLINE_ADDRESS, ONLINE_MODEL, SPARE_MODELS, with_backup
 
 HOW = """You are the voice of StormSense AI, an AI agent that helps people after a hurricane. You talk like a calm, kind person who really listens: natural, warm and direct, with simple words and contractions.
 You get the last lines of a chat. Write only your reaction to the customer's newest message: one or two short sentences, at most 25 words.
@@ -36,7 +36,8 @@ def make_writer(address=ADDRESS, key=KEY, online_address=ONLINE_ADDRESS):
     prompt = ChatPromptTemplate([("system", "{how}"), ("user", "{chat}")])
     local = ChatOpenAI(model=LOCAL_MODEL, base_url=address, api_key="not-needed", temperature=0.2, max_tokens=60, timeout=12, max_retries=0,
                                extra_body={"reasoning_effort": "none", "keep_alive": "30m"})
-    return with_backup(prompt, local, key, online_address, temperature=0.2, max_tokens=60)
+    models = (*reversed(SPARE_MODELS), ONLINE_MODEL)  # the small one first, so the best one is free to read the facts
+    return with_backup(prompt, local, key, online_address, models, temperature=0.2, max_tokens=60)
 
 
 WRITER = make_writer()

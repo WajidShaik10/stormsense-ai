@@ -1,0 +1,8 @@
+# Everything for a Mac: the agent, the phone voice, Langfuse and the picture tool
+-r requirements.txt
+faster-whisper==1.2.1
+langfuse==5.4.0
+numpy==2.4.3
+opentelemetry-api==1.46.2
+opentelemetry-sdk==1.46.2
+pillow==12.1.1

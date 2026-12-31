@@ -18,7 +18,7 @@
 <a class="skip" href="#main">Skip to the page</a>
 <header>
   <a class="brand" href="#top"><img src="logo.svg" alt="" width="34" height="34">StormSense AI</a>
-  <nav aria-label="Page"><a href="#try">Try it</a><a href="#how">How it works</a><a href="#code">Code</a></nav>
+  <nav aria-label="Page"><a href="/chat">Try it</a><a href="#how">How it works</a><a href="#code">Code</a></nav>
 </header>
 
 <main id="main">
@@ -27,12 +27,25 @@
   <div class="hero-in">
     <h1>When everyone calls at once, help the right family <em>first.</em></h1>
     <p class="lead">StormSense AI takes insurance claims after a hurricane, by chat or phone call. It finds the families in danger and puts them at the top of the list for staff.</p>
+    <p class="go"><a class="button" href="/chat">Try it live</a><a class="button quiet" href="/login">Log in</a></p>
     <p class="note">Built by Wajid Shaik. The insurer and the families are made up.</p>
   </div>
   <figure class="film">
     <video controls playsinline preload="metadata" poster="poster.jpg" src="video.mp4" aria-describedby="film-text"></video>
     <figcaption id="film-text">61 seconds, with sound. Meet Carl, a wet carpet who wants to go first. All the words are on the screen too.</figcaption>
   </figure>
+</section>
+
+<section class="live" id="live">
+  <h2>Try the real thing. Break it if you can.</h2>
+  <p>You get your own private copy, with made-up families inside. Nobody else sees what you write.</p>
+  <div class="doors">
+    <a href="/chat"><h3>Tell it what the storm did</h3><p>Chat with the agent and watch every step it takes.</p></a>
+    <a href="/call"><h3>Call it</h3><p>Talk with your voice, in your browser.</p></a>
+    <a href="/login"><h3>Log in as a customer</h3><p>See one family's claim and the answer from a person.</p></a>
+    <a href="/login?to=desk"><h3>Log in as staff</h3><p>Take the next family, check the quote, approve the hotel money.</p></a>
+  </div>
+  <p>The login page shows the ID and password for both.</p>
 </section>
 
 <section class="try" id="try">
@@ -77,7 +90,7 @@
   <div>
     <h2>See how it is built</h2>
     <p>Python, LangGraph, LangChain, MCP and SQLite. It can run with a free AI on your own computer, so nothing leaves it.</p>
-    <p>This website is a tour. The working app runs on a computer, not here.</p>
+    <p>This website runs the same code. Here a free online AI, Groq, reads the stories, so please use made-up ones.</p>
     <a class="button" href="https://github.com/WajidShaik10/stormsense-ai">Open the code on GitHub</a>
   </div>
   <figure><img src="my-claims.jpg" width="1131" height="972" alt="The customer page, where a family sees only its own claims and answers." loading="lazy"></figure>

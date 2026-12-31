@@ -8,12 +8,14 @@ import json
 import os
 import pathlib
 import sqlite3
+from contextvars import ContextVar
 
 from damage import score
 from decision_tree import RANK, SAFETY
 from quote import CAUSES, PRICES, SEEN, for_customer, suggest, work_out
 
 FILE = pathlib.Path(os.environ.get("STORMDESK_DB") or pathlib.Path(__file__).with_name("stormdesk.db"))
+PLACE = ContextVar("place", default=None)  # online, every visitor has an own database. See online.py
 CALL, HOTEL, QUOTE = "call", "hotel", "quote"
 CHOICES = {CALL: ("done",), HOTEL: ("approve", "refuse", "ask"), QUOTE: ("approve", "refuse", "ask")}
 HOLD_MINUTES = 15  # after this, a family that nobody helped is free again
@@ -21,7 +23,7 @@ PRICE_LIST = {"lines": {name: p[:3] for name, p in PRICES.items()}, "causes": CA
 
 
 def open_db():
-    db = sqlite3.connect(FILE, timeout=5, isolation_level=None)
+    db = sqlite3.connect(PLACE.get() or FILE, timeout=5, isolation_level=None)
     db.row_factory = sqlite3.Row
     db.executescript("""
         CREATE TABLE IF NOT EXISTS claims (id INTEGER PRIMARY KEY, chat TEXT UNIQUE NOT NULL, created TEXT NOT NULL,

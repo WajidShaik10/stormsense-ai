@@ -97,6 +97,7 @@ def first(name, password):
 
 def count_try(key):
     """Count one try before the check, so many tries at the same moment do not help. Customers use this too."""
+    key = (claims.PLACE.get(), key)
     with _lock:
         for old in [k for k, (_, at) in _wrong.items() if time.time() - at > REST]:
             del _wrong[old]
@@ -108,7 +109,7 @@ def count_try(key):
 
 def forget_tries(key):
     with _lock:
-        _wrong.pop(key, None)
+        _wrong.pop((claims.PLACE.get(), key), None)
 
 
 def sign_in(name, password):

@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StormSense AI sign in</title>
 <link rel="icon" href="/favicon.ico?v=2" sizes="48x48"><link rel="icon" href="/logo.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/logo.png?v=2">
 <link rel="stylesheet" href="/style.css"></head><body class="login">
-<header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#58b4cc"/><path d="M7 13h12.5a3.5 3.5 0 1 0-3.4-4.4M7 18h16a3.3 3.3 0 1 1-3.2 4.2M7 23h7" fill="none" stroke="#10243a" stroke-width="2.6" stroke-linecap="round"/></svg>StormSense AI</h1><nav aria-label="Pages"><a href="/chat">Chat</a><a href="/call">Call</a><a href="/my">My claims</a><a href="/desk">Staff</a><a href="/warn">Storm text</a><a href="/">Rules</a></nav><p>All families are made up.</p></header>
+<header><h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#58b4cc"/><path d="M7 13h12.5a3.5 3.5 0 1 0-3.4-4.4M7 18h16a3.3 3.3 0 1 1-3.2 4.2M7 23h7" fill="none" stroke="#10243a" stroke-width="2.6" stroke-linecap="round"/></svg>StormSense AI</h1><nav aria-label="Pages"><a href="/chat">Chat</a><a href="/call">Call</a><a href="/my">My claims</a><a href="/desk">Staff</a><a href="/warn">Storm text</a><a href="/rules">Rules</a></nav><p>All families are made up.</p></header>
 <div class="hero"><div class="say"><h2>Sign in</h2><p id="lead">In a storm you do not need this. The chat and the call are always open.</p><div id="tags"></div></div></div>
-<main><section><div id="kinds" role="group" aria-label="Who are you?"><button type="button" id="customer" aria-pressed="true"><b>I am a customer</b><span>See my claims</span></button><button type="button" id="worker" aria-pressed="false"><b>I work here</b><span>Help families</span></button></div>
+<main><section><div id="ready" hidden></div><div id="kinds" role="group" aria-label="Who are you?"><button type="button" id="customer" aria-pressed="true"><b>I am a customer</b><span>See my claims</span></button><button type="button" id="worker" aria-pressed="false"><b>I work here</b><span>Help families</span></button></div>
 <form id="form"><h2 id="title"></h2><p class="soft" id="how"></p>
 <label for="who" id="wholabel"></label><input id="who" name="username" maxlength="60" autocomplete="username" required>
 <div id="zipbox" hidden><label for="zip">ZIP code</label><input id="zip" name="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code"></div>
@@ -26,7 +26,7 @@ let mode='customer',first=false,busy=false;
 const say=t=>{$('note').textContent=t;$('note').className='error'};
 function show(m,keep){mode=m;const [title,how,who,go,,isNew]=FORMS[m],mine=m==='customer'||m==='fresh';
  $('title').textContent=title;$('how').textContent=how;$('wholabel').textContent=who;$('go').textContent=go;$('note').textContent='';
- $('who').placeholder=mine?'SD-1001':'';if(!keep)$('who').value='';for(const i of ['zip','password','again'])$(i).value='';
+ if(m==='staff'&&window.ONLINE)$('wholabel').textContent='Email';$('who').placeholder=mine?'SD-1001':'';if(!keep)$('who').value='';for(const i of ['zip','password','again'])$(i).value='';
  $('zipbox').hidden=m!=='fresh';$('zip').required=m==='fresh';$('twice').hidden=!isNew;$('again').required=!!isNew;$('password').autocomplete=isNew?'new-password':'current-password';
  $('customer').setAttribute('aria-pressed',mine);$('worker').setAttribute('aria-pressed',!mine);$('other').hidden=!mine;$('open').hidden=!mine;$('other').textContent=m==='fresh'?'I have an account already':'First time here? Make an account'}
 $('customer').onclick=()=>show('customer');$('worker').onclick=()=>show(first?'first':'staff');$('other').onclick=()=>{show(mode==='fresh'?'customer':'fresh',true);$('who').focus()};
@@ -35,5 +35,9 @@ $('form').onsubmit=async e=>{e.preventDefault();if(busy)return;const f=FORMS[mod
  const password=$('password').value,body=mine?{number:$('who').value,zip:$('zip').value,password}:{name:$('who').value,password};
  try{const r=await fetch(f[4],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(r.ok){location.href=mine?'/my':to+(to==='/desk'?location.hash:'');return}say(j.error);if(!f[5]){$('password').value='';$('password').focus()}}catch{say('The app is not running.')}
  busy=false;$('go').disabled=false};
+// The public website has two ready logins, so everybody can look around.
+if(window.ONLINE){const el=(t,x)=>{const e=document.createElement(t);e.textContent=x;return e},box=$('ready');box.hidden=false;box.append(el('h2','Ready logins to try'));
+ for(const[m,name,id,what]of[['customer','Customer','Policy number','See the claim of one family'],['staff','Staff','Email','See all families and approve money']]){const o=window.ONLINE[m],b=el('button','');b.type='button';b.className='login';
+  b.append(el('b',name+': '+what),el('span',id+': '+o.id),el('span','Password: '+o.password),el('i','Press to fill it in'));b.onclick=()=>{show(m);$('who').value=o.id;$('password').value=o.password;$('go').focus()};box.append(b)}}
 scene({});show(want?'staff':'customer');$('who').focus({preventScroll:true});
 </script></body></html>
