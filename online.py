@@ -85,7 +85,8 @@ def fresh():
     now = datetime.datetime.now().astimezone()
     newest = datetime.datetime.fromisoformat(db.execute("SELECT max(created) FROM claims").fetchone()[0])
     later = now - datetime.timedelta(minutes=AGE) - newest
-    move = lambda t: (datetime.datetime.fromisoformat(t) + later).astimezone(now.tzinfo).isoformat(timespec="seconds")
+    last = now - datetime.timedelta(minutes=AGE / 2)  # nothing may happen in the future
+    move = lambda t: min(datetime.datetime.fromisoformat(t) + later, last).astimezone(now.tzinfo).isoformat(timespec="seconds")
     db.create_function("move", 1, move)
     for table, column in TIMES:
         db.execute(f"UPDATE {table} SET {column} = move({column})")

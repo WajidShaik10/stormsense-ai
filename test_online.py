@@ -25,6 +25,9 @@ code, me = a.ask("/login", {"name": " Staff@StormSense.example ", "password": on
 assert a.ask("/login", {"name": online.STAFF["email"], "password": "wrong password"})[0] == 400
 code, list_a = a.ask("/claims"); assert code == 200 and len(list_a) == 6 and not a.sent and list_a[0]["result"]["result"] == "Safety first"
 age = claims.datetime.datetime.now().astimezone() - claims.datetime.datetime.fromisoformat(max(c["created"] for c in list_a)); assert 230 < age.total_seconds() < 260, age
+start = sqlite3.connect(":memory:"); start.deserialize(online.fresh()); now = claims.datetime.datetime.now().astimezone()
+for table, column in online.TIMES: assert all(claims.datetime.datetime.fromisoformat(t) < now for (t,) in start.execute(f"SELECT {column} FROM {table}")), table
+assert start.execute("SELECT count(*) FROM decisions JOIN claims ON claims.id = decisions.claim WHERE julianday(decisions.time) < julianday(claims.created)").fetchone() == (0,)
 for path in ("/storm-texts", "/people", "/ontology", "/prices", "/data", "/me"): assert a.ask(path)[0] == 200, path
 taken = a.ask("/next", {})[1]["claim"]; assert next(c for c in a.ask("/claims")[1] if c["id"] == taken)["holder"]["who"] == "Sam Reed"
 
