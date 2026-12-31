@@ -1,5 +1,5 @@
 """Cuts one real photo into the layers that house.js moves: house, sky, windows, trees, a fallen tree, a hole, a broken house.
-Photo: "A light grey house with a dark roof", Roger Starnes Sr, Unsplash License. Run: python make_house.py"""
+Run: python make_house.py"""
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter

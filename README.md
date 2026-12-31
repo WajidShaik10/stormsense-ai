@@ -111,6 +111,4 @@ for t in test_*.py; do STORM_AI=local .venv/bin/python $t || echo "FAILED: $t"; 
 
 Every change runs all the tests on GitHub (`.github/workflows/tests.yml`). Vercel can wait for that check, called `tests`, before the website changes.
 
-## Credits
-
-Built by Wajid Shaik with Claude Code. House photo: Roger Starnes Sr, Unsplash.
+Built by Wajid Shaik.
